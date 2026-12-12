@@ -43,7 +43,7 @@ Cada requisito debe poder señalarse en un archivo concreto y entenderse leyénd
 - **Context API + `useReducer`** para el estado global.
 - **`fetch` nativo** para la API REST.
 - **Vitest + React Testing Library + jsdom** para los tests.
-- Estilos: _pendiente de definir la librería de UI_.
+- **Tailwind CSS v4** para estilos, con el plugin `@tailwindcss/vite` y `@import "tailwindcss";` en `index.css`. Clases utilitarias directamente en el JSX, sin librería de componentes.
 - API: **DummyJSON** (`https://dummyjson.com`).
 - El carrito y el token de sesión se persisten en `localStorage`.
 
@@ -145,6 +145,6 @@ Todas con `fetch` mockeado (`vi.stubGlobal` / `vi.fn`), sin red.
 
 ## Queda a criterio de quien implemente
 
-- Nombres internos, detalles de CSS y textos menores.
+- Nombres internos, clases de Tailwind concretas y textos menores.
 - Formato del precio (por ejemplo `Intl.NumberFormat` en USD).
 - Helper de render con providers para los tests, si reduce repetición.
