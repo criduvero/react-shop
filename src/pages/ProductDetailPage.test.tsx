@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Link, MemoryRouter, Route, Routes } from 'react-router'
 import { CartProvider } from '../context/CartContext'
+import { ToastProvider } from '../context/ToastContext'
 import { ProductDetailPage } from './ProductDetailPage'
 import { getProduct } from '../api/products'
 import type { Product } from '../types'
@@ -14,11 +15,11 @@ const phone: Product = { id: 1, title: 'iPhone 9', description: 'd', price: 549,
 const renderPage = () =>
   render(
     <MemoryRouter initialEntries={['/products/99999']}>
-      <CartProvider>
+      <ToastProvider><CartProvider>
         <Routes>
           <Route path="/products/:id" element={<ProductDetailPage />} />
         </Routes>
-      </CartProvider>
+      </CartProvider></ToastProvider>
     </MemoryRouter>,
   )
 
@@ -41,12 +42,12 @@ describe('ProductDetailPage', () => {
     vi.mocked(getProduct).mockResolvedValueOnce(phone).mockReturnValueOnce(new Promise(() => {}))
     render(
       <MemoryRouter initialEntries={['/products/1']}>
-        <CartProvider>
+        <ToastProvider><CartProvider>
           <Link to="/products/2">siguiente</Link>
           <Routes>
             <Route path="/products/:id" element={<ProductDetailPage />} />
           </Routes>
-        </CartProvider>
+        </CartProvider></ToastProvider>
       </MemoryRouter>,
     )
     expect(await screen.findByText('iPhone 9')).toBeInTheDocument()
@@ -73,11 +74,11 @@ describe('ProductDetailPage', () => {
     vi.mocked(getProduct).mockClear()
     render(
       <MemoryRouter initialEntries={['/products/abc']}>
-        <CartProvider>
+        <ToastProvider><CartProvider>
           <Routes>
             <Route path="/products/:id" element={<ProductDetailPage />} />
           </Routes>
-        </CartProvider>
+        </CartProvider></ToastProvider>
       </MemoryRouter>,
     )
     expect(screen.getByText('Producto no encontrado')).toBeInTheDocument()

@@ -1,1 +1,8 @@
 @import "tailwindcss";
+
+/* Tailwind 4 deja los botones con cursor flecha */
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}

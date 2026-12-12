@@ -6,7 +6,7 @@ import { useCart } from '../context/CartContext'
 import { formatPrice } from '../format'
 
 const keepShopping = (
-  <Link to="/" className="text-blue-600 underline">Seguir comprando</Link>
+  <Link to="/" className="text-zinc-600 hover:text-violet-600 hover:underline">Seguir comprando</Link>
 )
 
 export function CartPage() {
@@ -42,13 +42,13 @@ export function CartPage() {
       </ul>
       <p className="mt-4 text-right text-xl font-bold">Total: {formatPrice(totalPrice)}</p>
       <div className="mt-4 flex justify-end gap-2">
-        <ConfirmButton label="Vaciar" onConfirm={clear} className="rounded border border-gray-300 px-4 py-2" />
+        <ConfirmButton label="Vaciar" onConfirm={clear} className="rounded-lg border border-zinc-300 px-4 py-2 transition hover:bg-violet-50" />
         <button
           onClick={() => {
             clear()
             setPurchased(true)
           }}
-          className="rounded bg-blue-600 px-4 py-2 text-white"
+          className="rounded-lg bg-violet-600 px-4 py-2 font-medium text-white transition hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
         >
           Finalizar compra
         </button>

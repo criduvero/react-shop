@@ -8,8 +8,8 @@ export function ConfirmButton({ label, onConfirm, className }: { label: string; 
   }
   return (
     <span className="flex gap-2">
-      <button className="text-red-600 underline" onClick={onConfirm}>Confirmar</button>
-      <button className="underline" onClick={() => setConfirming(false)}>Cancelar</button>
+      <button className="text-red-600 hover:underline" onClick={onConfirm}>Confirmar</button>
+      <button className="text-zinc-600 hover:underline" onClick={() => setConfirming(false)}>Cancelar</button>
     </span>
   )
 }

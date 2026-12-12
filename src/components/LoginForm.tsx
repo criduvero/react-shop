@@ -19,7 +19,8 @@ export function LoginForm({ onSubmit }: { onSubmit(username: string, password: s
     }
   }
 
-  const input = 'mt-1 w-full rounded border border-gray-300 px-3 py-2'
+  const input =
+    'mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 focus:border-violet-600 focus:outline-none focus:ring-2 focus:ring-violet-200'
 
   return (
     <form onSubmit={handleSubmit} className="mx-auto flex max-w-sm flex-col gap-4">
@@ -35,7 +36,7 @@ export function LoginForm({ onSubmit }: { onSubmit(username: string, password: s
       <button
         type="submit"
         disabled={loading}
-        className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
+        className="rounded-lg bg-violet-600 px-4 py-2 font-medium text-white transition hover:bg-violet-700 disabled:opacity-50"
       >
         {loading ? 'Ingresando…' : 'Iniciar sesión'}
       </button>

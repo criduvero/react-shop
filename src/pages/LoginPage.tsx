@@ -13,7 +13,7 @@ export function LoginPage() {
     <section className="p-6">
       <h1 className="mb-4 text-center text-2xl font-bold">Iniciar sesión</h1>
       <LoginForm onSubmit={login} />
-      <p className="mt-4 text-center text-sm text-gray-500">
+      <p className="mt-4 text-center text-sm text-zinc-500">
         Usuario de prueba: <code>emilys</code> / <code>emilyspass</code>
       </p>
     </section>
