@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 
-const navLink = 'inline-flex items-center gap-2 rounded-full px-3 py-1 transition hover:bg-violet-50 hover:text-violet-600'
+const navLink = 'inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1 transition hover:bg-violet-50 hover:text-violet-600'
 
 export function Navbar() {
   const { user, status, logout } = useAuth()
@@ -11,7 +11,7 @@ export function Navbar() {
 
   return (
     <nav className="flex items-center gap-2 border-b border-zinc-200 bg-white px-6 py-3">
-      <Link to="/" className="mr-auto inline-flex items-center gap-2 text-lg font-bold text-violet-600">
+      <Link to="/" className="mr-auto inline-flex items-center gap-2 whitespace-nowrap text-lg font-bold text-violet-600">
         <Store size={22} /> React Shop
       </Link>
       <Link to="/cart" aria-label="Carrito" className={navLink}>
@@ -19,14 +19,14 @@ export function Navbar() {
       </Link>
       {status === 'authenticated' && (
         <>
-          <span className="px-2 text-zinc-600">Hola, {user?.firstName}</span>
-          <button onClick={logout} className={navLink}>
-            <LogOut size={18} /> Cerrar sesión
+          <span className="hidden px-2 text-zinc-600 sm:inline">Hola, {user?.firstName}</span>
+          <button onClick={logout} aria-label="Cerrar sesión" className={navLink}>
+            <LogOut size={18} /> <span className="hidden sm:inline">Cerrar sesión</span>
           </button>
         </>
       )}
-      {status === 'anonymous' && <Link to="/login" className={navLink}>
-          <LogIn size={18} /> Iniciar sesión
+      {status === 'anonymous' && <Link to="/login" aria-label="Iniciar sesión" className={navLink}>
+          <LogIn size={18} /> <span className="hidden sm:inline">Iniciar sesión</span>
         </Link>}
     </nav>
   )
