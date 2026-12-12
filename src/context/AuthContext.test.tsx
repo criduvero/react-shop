@@ -1,0 +1,78 @@
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
+import { AuthProvider, useAuth } from './AuthContext'
+import { login, getMe } from '../api/auth'
+import type { User } from '../types'
+
+vi.mock('../api/auth')
+
+const emily: User = { id: 1, username: 'emilys', firstName: 'Emily', lastName: 'J', email: 'e@x.com', image: 'i' }
+
+function Probe() {
+  const { status, user, login, logout } = useAuth()
+  const [error, setError] = useState('')
+  return (
+    <>
+      <p data-testid="status">{status}</p>
+      <p>{user?.firstName}</p>
+      <p>{error}</p>
+      <button onClick={() => login('emilys', 'emilyspass').catch((e: Error) => setError(e.message))}>login</button>
+      <button onClick={logout}>logout</button>
+    </>
+  )
+}
+
+const renderProbe = () => render(<AuthProvider><Probe /></AuthProvider>)
+
+describe('AuthProvider', () => {
+  it('login exitoso guarda token y usuario', async () => {
+    vi.mocked(login).mockResolvedValue({ user: emily, token: 'tok' })
+    renderProbe()
+    await screen.findByText('anonymous')
+    await userEvent.click(screen.getByText('login'))
+    expect(await screen.findByText('authenticated')).toBeInTheDocument()
+    expect(screen.getByText('Emily')).toBeInTheDocument()
+    expect(localStorage.getItem('react-shop:token')).toBe('tok')
+  })
+
+  it('login fallido muestra el error y sigue anónimo', async () => {
+    vi.mocked(login).mockRejectedValue(new Error('Invalid credentials'))
+    renderProbe()
+    await screen.findByText('anonymous')
+    await userEvent.click(screen.getByText('login'))
+    expect(await screen.findByText('Invalid credentials')).toBeInTheDocument()
+    expect(screen.getByTestId('status')).toHaveTextContent('anonymous')
+  })
+
+  it('token válido en localStorage restaura la sesión', async () => {
+    localStorage.setItem('react-shop:token', 'tok')
+    vi.mocked(getMe).mockResolvedValue(emily)
+    renderProbe()
+    expect(screen.getByTestId('status')).toHaveTextContent('checking')
+    expect(await screen.findByText('authenticated')).toBeInTheDocument()
+  })
+
+  it('token inválido en /auth/me deja la sesión anónima', async () => {
+    localStorage.setItem('react-shop:token', 'bad')
+    vi.mocked(getMe).mockRejectedValue(new Error('Invalid token'))
+    renderProbe()
+    expect(await screen.findByText('anonymous')).toBeInTheDocument()
+    expect(localStorage.getItem('react-shop:token')).toBeNull()
+  })
+
+  it('logout borra el token y conserva el carrito', async () => {
+    const cart = JSON.stringify([{ id: 1, title: 'a', price: 1, thumbnail: 't', quantity: 1 }])
+    localStorage.setItem('react-shop:cart', cart)
+    vi.mocked(login).mockResolvedValue({ user: emily, token: 'tok' })
+    renderProbe()
+    await screen.findByText('anonymous')
+    await userEvent.click(screen.getByText('login'))
+    await screen.findByText('authenticated')
+    await userEvent.click(screen.getByText('logout'))
+    expect(screen.getByTestId('status')).toHaveTextContent('anonymous')
+    expect(localStorage.getItem('react-shop:token')).toBeNull()
+    expect(localStorage.getItem('react-shop:cart')).toBe(cart)
+  })
+})
