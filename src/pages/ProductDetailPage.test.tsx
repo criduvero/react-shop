@@ -1,0 +1,38 @@
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router'
+import { CartProvider } from '../context/CartContext'
+import { ProductDetailPage } from './ProductDetailPage'
+import { getProduct } from '../api/products'
+import type { Product } from '../types'
+
+vi.mock('../api/products')
+
+const phone: Product = { id: 1, title: 'iPhone 9', description: 'd', price: 549, thumbnail: 't.jpg', images: [] }
+
+const renderPage = () =>
+  render(
+    <MemoryRouter initialEntries={['/products/99999']}>
+      <CartProvider>
+        <Routes>
+          <Route path="/products/:id" element={<ProductDetailPage />} />
+        </Routes>
+      </CartProvider>
+    </MemoryRouter>,
+  )
+
+describe('ProductDetailPage', () => {
+  it('muestra el error si el producto no existe', async () => {
+    vi.mocked(getProduct).mockRejectedValue(new Error("Product with id '99999' not found"))
+    renderPage()
+    expect(await screen.findByText("Product with id '99999' not found")).toBeInTheDocument()
+  })
+
+  it('muestra el producto', async () => {
+    vi.mocked(getProduct).mockResolvedValue(phone)
+    renderPage()
+    expect(await screen.findByText('iPhone 9')).toBeInTheDocument()
+    expect(screen.getByText('$549.00')).toBeInTheDocument()
+    expect(getProduct).toHaveBeenCalledWith(99999)
+  })
+})
