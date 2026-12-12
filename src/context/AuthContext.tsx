@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useReducer, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useReducer, useRef, type ReactNode } from 'react'
 import { getMe, login as apiLogin } from '../api/auth'
 import type { User } from '../types'
 
@@ -36,6 +36,7 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(authReducer, { user: null, token: null, status: 'checking' })
+  const cancelRestore = useRef(() => {})
 
   useEffect(() => {
     const token = localStorage.getItem(TOKEN_KEY)
@@ -44,6 +45,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return
     }
     let cancelled = false
+    cancelRestore.current = () => {
+      cancelled = true
+    }
     getMe(token).then(
       (user) => {
         if (!cancelled) dispatch({ type: 'LOGIN_SUCCESS', user, token })
@@ -64,10 +68,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     status: state.status,
     async login(username, password) {
       const { user, token } = await apiLogin(username, password)
+      cancelRestore.current() // un getMe tardío no debe pisar este login
       localStorage.setItem(TOKEN_KEY, token)
       dispatch({ type: 'LOGIN_SUCCESS', user, token })
     },
     logout() {
+      cancelRestore.current()
       localStorage.removeItem(TOKEN_KEY)
       dispatch({ type: 'LOGOUT' })
     },

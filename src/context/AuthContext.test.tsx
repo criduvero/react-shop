@@ -75,4 +75,18 @@ describe('AuthProvider', () => {
     expect(localStorage.getItem('react-shop:token')).toBeNull()
     expect(localStorage.getItem('react-shop:cart')).toBe(cart)
   })
+
+  it('un getMe tardío no pisa un login hecho mientras tanto', async () => {
+    localStorage.setItem('react-shop:token', 'stale')
+    let rejectMe!: (e: Error) => void
+    vi.mocked(getMe).mockReturnValue(new Promise((_, rej) => (rejectMe = rej)))
+    vi.mocked(login).mockResolvedValue({ user: emily, token: 'fresh' })
+    renderProbe()
+    await userEvent.click(screen.getByText('login'))
+    await screen.findByText('authenticated')
+    rejectMe(new Error('Invalid token'))
+    await new Promise((r) => setTimeout(r, 0))
+    expect(screen.getByTestId('status')).toHaveTextContent('authenticated')
+    expect(localStorage.getItem('react-shop:token')).toBe('fresh')
+  })
 })

@@ -5,8 +5,13 @@ import { useCart } from '../context/CartContext'
 import { formatPrice } from '../format'
 import type { Product } from '../types'
 
+// key={id} en la página reinicia el estado al cambiar de producto
 export function ProductDetailPage() {
   const { id } = useParams()
+  return <ProductDetail key={id} id={id} />
+}
+
+function ProductDetail({ id }: { id: string | undefined }) {
   const { addItem } = useCart()
   const [product, setProduct] = useState<Product | null>(null)
   const [error, setError] = useState('')

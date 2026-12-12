@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import userEvent from '@testing-library/user-event'
+import { Link, MemoryRouter, Route, Routes } from 'react-router'
 import { CartProvider } from '../context/CartContext'
 import { ProductDetailPage } from './ProductDetailPage'
 import { getProduct } from '../api/products'
@@ -34,5 +35,23 @@ describe('ProductDetailPage', () => {
     expect(await screen.findByText('iPhone 9')).toBeInTheDocument()
     expect(screen.getByText('$549.00')).toBeInTheDocument()
     expect(getProduct).toHaveBeenCalledWith(99999)
+  })
+
+  it('al cambiar de id no muestra el producto ni el error anterior', async () => {
+    vi.mocked(getProduct).mockResolvedValueOnce(phone).mockReturnValueOnce(new Promise(() => {}))
+    render(
+      <MemoryRouter initialEntries={['/products/1']}>
+        <CartProvider>
+          <Link to="/products/2">siguiente</Link>
+          <Routes>
+            <Route path="/products/:id" element={<ProductDetailPage />} />
+          </Routes>
+        </CartProvider>
+      </MemoryRouter>,
+    )
+    expect(await screen.findByText('iPhone 9')).toBeInTheDocument()
+    await userEvent.click(screen.getByText('siguiente'))
+    expect(screen.getByText('Cargando…')).toBeInTheDocument()
+    expect(screen.queryByText('iPhone 9')).not.toBeInTheDocument()
   })
 })
