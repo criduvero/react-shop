@@ -12,7 +12,7 @@ App de ecommerce muy básica para un curso de React. El objetivo es **aprender y
 4. Estado global.
 5. Pruebas unitarias de los componentes críticos.
 
-Gana la claridad sobre las funcionalidades: cada requisito debe poder señalarse en un archivo concreto y entenderse leyéndolo.
+Cada requisito debe poder señalarse en un archivo concreto y entenderse leyéndolo.
 
 ## Objetivos
 
@@ -27,40 +27,25 @@ Gana la claridad sobre las funcionalidades: cada requisito debe poder señalarse
 
 - Pagos, checkout real, envío de pedidos al servidor (DummyJSON no guarda cambios).
 - Registro de usuarios y refresh token.
-- Búsqueda, filtros por categoría y paginación (se pueden agregar después como ejercicio).
-- Diseño visual elaborado y librerías de UI.
+- Búsqueda, filtros por categoría y paginación.
 - Tests e2e.
 
-## Anti-objetivos (fallaría aunque funcione)
+## Restricciones
 
-- Usar librerías que oculten los conceptos a estudiar: Redux, Zustand, TanStack Query, axios, Formik, etc.
-- Mezclar las llamadas `fetch` dentro de los componentes visuales: deben estar en una capa de API separada, para que "consumo de API REST" se lea en un solo lugar.
-- Tests que no corren sin internet: todos los tests mockean `fetch`.
+- No usar librerías que oculten los conceptos a estudiar (gestores de estado, clientes HTTP, librerías de formularios).
+- Las llamadas `fetch` viven solo en `src/api/`, nunca dentro de los componentes.
+- Los tests no usan red: todos mockean `fetch`.
 
-## Enfoques considerados (para el estado global)
+## Stack
 
-| Enfoque | Ventaja | Costo |
-|---|---|---|
-| **Context API + `useReducer`** (elegido) | Solo React; se aprenden Provider, hooks propios y reducers, que es lo que Redux hace por dentro | Algo más de código; sin DevTools |
-| Redux Toolkit | Estándar en la industria, buenos DevTools | Agrega conceptos propios (store, slices, thunks) encima de React; sobra para una app tan chica |
-| Zustand | Muy poco código | Oculta los patrones de React que el curso quiere enseñar |
-
-Elegido por el usuario: **Context API + `useReducer`**, porque es lo más formativo para un curso de React.
-
-## Decisiones
-
-**Tomadas con el usuario**
-- Lenguaje: **TypeScript**.
-- API: **DummyJSON** (`https://dummyjson.com`). Tiene login real con JWT y `/auth/me`; Fake Store API no permite saber quién inició sesión.
-- Estado global: **Context API + `useReducer`**.
-
-**Propuestas por mí (corregibles)**
-- **Vite** con plantilla `react-ts`, con el `strict` que trae por defecto.
+- **TypeScript** con **Vite** (plantilla `react-ts`, `strict` activado).
 - **React Router** para las rutas.
-- **`fetch` nativo**, sin axios.
+- **Context API + `useReducer`** para el estado global.
+- **`fetch` nativo** para la API REST.
 - **Vitest + React Testing Library + jsdom** para los tests.
-- Estilos con **CSS plano** en un solo `index.css`.
-- El carrito vive en el estado global y se persiste en `localStorage`; la sesión (token) también se guarda en `localStorage`.
+- Estilos: _pendiente de definir la librería de UI_.
+- API: **DummyJSON** (`https://dummyjson.com`).
+- El carrito y el token de sesión se persisten en `localStorage`.
 
 ## API (DummyJSON)
 
@@ -83,7 +68,7 @@ Solo los campos que la app usa, no la respuesta completa de la API:
 - `User`: `id`, `username`, `firstName`, `lastName`, `email`, `image`.
 - `CartItem`: `Pick<Product, 'id' | 'title' | 'price' | 'thumbnail'> & { quantity: number }`.
 
-Las acciones de cada reducer son una **unión discriminada** por `type`, por ejemplo `{ type: 'ADD_ITEM'; product: Product }`. Así TypeScript verifica que cada `case` del `switch` reciba lo que corresponde, y esa es la parte de TS más útil para estudiar en este proyecto.
+Las acciones de cada reducer son una **unión discriminada** por `type`, por ejemplo `{ type: 'ADD_ITEM'; product: Product }`. Así TypeScript verifica que cada `case` del `switch` reciba lo que corresponde.
 
 Los contextos se crean como `createContext<Valor | null>(null)`. `useAuth()` y `useCart()` lanzan un error si se usan fuera de su Provider, así los componentes reciben un valor que nunca es `null`.
 
