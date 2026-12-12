@@ -54,4 +54,33 @@ describe('ProductDetailPage', () => {
     expect(screen.getByText('Cargando…')).toBeInTheDocument()
     expect(screen.queryByText('iPhone 9')).not.toBeInTheDocument()
   })
+
+  it('tiene link para volver al catálogo', async () => {
+    vi.mocked(getProduct).mockResolvedValue(phone)
+    renderPage()
+    await screen.findByText('iPhone 9')
+    expect(screen.getByRole('link', { name: /Volver a productos/ })).toHaveAttribute('href', '/')
+  })
+
+  it('el error también ofrece volver al catálogo', async () => {
+    vi.mocked(getProduct).mockRejectedValue(new Error('boom'))
+    renderPage()
+    await screen.findByText('boom')
+    expect(screen.getByRole('link', { name: /Volver a productos/ })).toBeInTheDocument()
+  })
+
+  it('un id no numérico muestra Producto no encontrado sin llamar a la API', async () => {
+    vi.mocked(getProduct).mockClear()
+    render(
+      <MemoryRouter initialEntries={['/products/abc']}>
+        <CartProvider>
+          <Routes>
+            <Route path="/products/:id" element={<ProductDetailPage />} />
+          </Routes>
+        </CartProvider>
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('Producto no encontrado')).toBeInTheDocument()
+    expect(getProduct).not.toHaveBeenCalled()
+  })
 })

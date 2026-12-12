@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { formatPrice } from '../format'
+import { AddToCartButton } from './AddToCartButton'
 import type { Product } from '../types'
 
 export function ProductCard({ product, onAdd }: { product: Product; onAdd(product: Product): void }) {
@@ -10,12 +11,7 @@ export function ProductCard({ product, onAdd }: { product: Product; onAdd(produc
         {product.title}
       </Link>
       <p className="text-gray-700">{formatPrice(product.price)}</p>
-      <button
-        onClick={() => onAdd(product)}
-        className="mt-auto rounded bg-blue-600 px-3 py-2 text-white"
-      >
-        Agregar al carrito
-      </button>
+      <AddToCartButton product={product} onAdd={onAdd} />
     </article>
   )
 }
