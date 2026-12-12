@@ -56,4 +56,27 @@ describe('CartProvider', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     expect(() => render(<Probe />)).toThrow('useCart debe usarse dentro de CartProvider')
   })
+
+  it('ignora elementos inválidos del carrito guardado', () => {
+    localStorage.setItem(
+      'react-shop:cart',
+      JSON.stringify([null, 5, { id: 2 }, { id: 1, title: 'a', price: 10, thumbnail: 't', quantity: 2 }]),
+    )
+    renderProbe()
+    expect(screen.getByTestId('items')).toHaveTextContent('2')
+    expect(screen.getByTestId('price')).toHaveTextContent('20')
+  })
+
+  it('las acciones mantienen su identidad entre renders', async () => {
+    const seen: unknown[] = []
+    function Spy() {
+      const { addItem, removeItem, updateQuantity, clear, totalItems } = useCart()
+      seen.push(addItem, removeItem, updateQuantity, clear)
+      return <button onClick={() => addItem(phone)}>{totalItems}</button>
+    }
+    render(<CartProvider><Spy /></CartProvider>)
+    await userEvent.click(screen.getByRole('button'))
+    expect(seen.length).toBe(8)
+    expect(new Set(seen).size).toBe(4)
+  })
 })

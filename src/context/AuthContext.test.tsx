@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { AuthProvider, useAuth } from './AuthContext'
 import { login, getMe } from '../api/auth'
+import { ApiError } from '../api/client'
 import type { User } from '../types'
 
 vi.mock('../api/auth')
@@ -56,10 +57,26 @@ describe('AuthProvider', () => {
 
   it('token inválido en /auth/me deja la sesión anónima', async () => {
     localStorage.setItem('react-shop:token', 'bad')
-    vi.mocked(getMe).mockRejectedValue(new Error('Invalid token'))
+    vi.mocked(getMe).mockRejectedValue(new ApiError('Invalid/Expired Token!', 401))
     renderProbe()
     expect(await screen.findByText('anonymous')).toBeInTheDocument()
     expect(localStorage.getItem('react-shop:token')).toBeNull()
+  })
+
+  it('un fallo de red en /auth/me no borra el token', async () => {
+    localStorage.setItem('react-shop:token', 'tok')
+    vi.mocked(getMe).mockRejectedValue(new TypeError('Failed to fetch'))
+    renderProbe()
+    expect(await screen.findByText('anonymous')).toBeInTheDocument()
+    expect(localStorage.getItem('react-shop:token')).toBe('tok')
+  })
+
+  it('un 500 en /auth/me no borra el token', async () => {
+    localStorage.setItem('react-shop:token', 'tok')
+    vi.mocked(getMe).mockRejectedValue(new ApiError('Error 500', 500))
+    renderProbe()
+    expect(await screen.findByText('anonymous')).toBeInTheDocument()
+    expect(localStorage.getItem('react-shop:token')).toBe('tok')
   })
 
   it('logout borra el token y conserva el carrito', async () => {
@@ -88,5 +105,18 @@ describe('AuthProvider', () => {
     await new Promise((r) => setTimeout(r, 0))
     expect(screen.getByTestId('status')).toHaveTextContent('authenticated')
     expect(localStorage.getItem('react-shop:token')).toBe('fresh')
+  })
+
+  it('login y logout mantienen su identidad entre renders', async () => {
+    const seen: unknown[] = []
+    function Spy() {
+      const { login, logout, status } = useAuth()
+      seen.push(login, logout)
+      return <p>{status}</p>
+    }
+    render(<AuthProvider><Spy /></AuthProvider>)
+    await screen.findByText('anonymous')
+    expect(seen.length).toBeGreaterThan(2)
+    expect(new Set(seen).size).toBe(2)
   })
 })

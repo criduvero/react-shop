@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useReducer, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react'
 import type { CartItem, Product } from '../types'
 
 export type CartState = { items: CartItem[] }
@@ -40,10 +40,19 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
 
 const STORAGE_KEY = 'react-shop:cart'
 
+const isCartItem = (x: unknown): x is CartItem => {
+  const i = x as Partial<CartItem> | null
+  return (
+    typeof i === 'object' && i !== null &&
+    typeof i.id === 'number' && typeof i.title === 'string' && typeof i.thumbnail === 'string' &&
+    typeof i.price === 'number' && typeof i.quantity === 'number' && i.quantity >= 1
+  )
+}
+
 function loadCart(): CartState {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
-    return { items: Array.isArray(parsed) ? (parsed as CartItem[]) : [] }
+    return { items: Array.isArray(parsed) ? parsed.filter(isCartItem) : [] }
   } catch {
     return { items: [] }
   }
@@ -68,15 +77,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items))
   }, [state.items])
 
-  const value: CartContextValue = {
-    items: state.items,
-    totalItems: state.items.reduce((n, i) => n + i.quantity, 0),
-    totalPrice: state.items.reduce((n, i) => n + i.quantity * i.price, 0),
-    addItem: (product) => dispatch({ type: 'ADD_ITEM', product }),
-    removeItem: (id) => dispatch({ type: 'REMOVE_ITEM', id }),
-    updateQuantity: (id, quantity) => dispatch({ type: 'UPDATE_QUANTITY', id, quantity }),
-    clear: () => dispatch({ type: 'CLEAR' }),
-  }
+  const addItem = useCallback((product: Product) => dispatch({ type: 'ADD_ITEM', product }), [])
+  const removeItem = useCallback((id: number) => dispatch({ type: 'REMOVE_ITEM', id }), [])
+  const updateQuantity = useCallback(
+    (id: number, quantity: number) => dispatch({ type: 'UPDATE_QUANTITY', id, quantity }),
+    [],
+  )
+  const clear = useCallback(() => dispatch({ type: 'CLEAR' }), [])
+
+  const value = useMemo<CartContextValue>(
+    () => ({
+      items: state.items,
+      totalItems: state.items.reduce((n, i) => n + i.quantity, 0),
+      totalPrice: state.items.reduce((n, i) => n + i.quantity * i.price, 0),
+      addItem,
+      removeItem,
+      updateQuantity,
+      clear,
+    }),
+    [state.items, addItem, removeItem, updateQuantity, clear],
+  )
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

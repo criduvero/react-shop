@@ -21,6 +21,11 @@ describe('api', () => {
     await expect(request('/x')).rejects.toThrow('Invalid credentials')
   })
 
+  it('request expone el status HTTP en el error', async () => {
+    mockFetch(401, { message: 'Invalid/Expired Token!' })
+    await expect(request('/x')).rejects.toMatchObject({ status: 401 })
+  })
+
   it('request lanza Error <status> si no hay message', async () => {
     mockFetch(404, {})
     await expect(request('/x')).rejects.toThrow('Error 404')

@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useReducer, useRef, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react'
 import { getMe, login as apiLogin } from '../api/auth'
+import { ApiError } from '../api/client'
 import type { User } from '../types'
 
 export type AuthStatus = 'checking' | 'authenticated' | 'anonymous'
@@ -52,9 +53,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       (user) => {
         if (!cancelled) dispatch({ type: 'LOGIN_SUCCESS', user, token })
       },
-      () => {
+      (e: unknown) => {
         if (cancelled) return
-        localStorage.removeItem(TOKEN_KEY)
+        // solo un rechazo de auth invalida el token; un fallo de red o un 5xx lo conserva
+        if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+          localStorage.removeItem(TOKEN_KEY)
+        }
         dispatch({ type: 'LOGOUT' })
       },
     )
@@ -63,21 +67,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const value: AuthContextValue = {
-    user: state.user,
-    status: state.status,
-    async login(username, password) {
-      const { user, token } = await apiLogin(username, password)
-      cancelRestore.current() // un getMe tardío no debe pisar este login
-      localStorage.setItem(TOKEN_KEY, token)
-      dispatch({ type: 'LOGIN_SUCCESS', user, token })
-    },
-    logout() {
-      cancelRestore.current()
-      localStorage.removeItem(TOKEN_KEY)
-      dispatch({ type: 'LOGOUT' })
-    },
-  }
+  const login = useCallback(async (username: string, password: string) => {
+    const { user, token } = await apiLogin(username, password)
+    cancelRestore.current() // un getMe tardío no debe pisar este login
+    localStorage.setItem(TOKEN_KEY, token)
+    dispatch({ type: 'LOGIN_SUCCESS', user, token })
+  }, [])
+
+  const logout = useCallback(() => {
+    cancelRestore.current()
+    localStorage.removeItem(TOKEN_KEY)
+    dispatch({ type: 'LOGOUT' })
+  }, [])
+
+  const value = useMemo<AuthContextValue>(
+    () => ({ user: state.user, status: state.status, login, logout }),
+    [state.user, state.status, login, logout],
+  )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
