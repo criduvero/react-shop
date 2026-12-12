@@ -50,11 +50,12 @@ Elegido por el usuario: **Context API + `useReducer`**, porque es lo más format
 ## Decisiones
 
 **Tomadas con el usuario**
+- Lenguaje: **TypeScript**.
 - API: **DummyJSON** (`https://dummyjson.com`). Tiene login real con JWT y `/auth/me`; Fake Store API no permite saber quién inició sesión.
 - Estado global: **Context API + `useReducer`**.
 
 **Propuestas por mí (corregibles)**
-- **Vite** con plantilla `react` en **JavaScript** (no TypeScript, para no sumar otra cosa que aprender).
+- **Vite** con plantilla `react-ts`, con el `strict` que trae por defecto.
 - **React Router** para las rutas.
 - **`fetch` nativo**, sin axios.
 - **Vitest + React Testing Library + jsdom** para los tests.
@@ -74,16 +75,28 @@ Usuario de prueba: `emilys` / `emilyspass`. El token dura 60 minutos por defecto
 
 Toda la comunicación HTTP vive en `src/api/`. Si la respuesta no es `ok`, las funciones lanzan un `Error` con un mensaje legible; los componentes muestran ese mensaje.
 
+## Tipos (`src/types.ts`)
+
+Solo los campos que la app usa, no la respuesta completa de la API:
+
+- `Product`: `id`, `title`, `description`, `price`, `thumbnail`, `images`.
+- `User`: `id`, `username`, `firstName`, `lastName`, `email`, `image`.
+- `CartItem`: `Pick<Product, 'id' | 'title' | 'price' | 'thumbnail'> & { quantity: number }`.
+
+Las acciones de cada reducer son una **unión discriminada** por `type`, por ejemplo `{ type: 'ADD_ITEM'; product: Product }`. Así TypeScript verifica que cada `case` del `switch` reciba lo que corresponde, y esa es la parte de TS más útil para estudiar en este proyecto.
+
+Los contextos se crean como `createContext<Valor | null>(null)`. `useAuth()` y `useCart()` lanzan un error si se usan fuera de su Provider, así los componentes reciben un valor que nunca es `null`.
+
 ## Estado global
 
-### AuthContext (`src/context/AuthContext.jsx`)
+### AuthContext (`src/context/AuthContext.tsx`)
 - Estado: `{ user, token, status }`, donde `status` es `'checking' | 'authenticated' | 'anonymous'`.
 - Acciones del reducer: `LOGIN_SUCCESS`, `LOGOUT`, `RESTORE_DONE`.
 - Expone: `user`, `status`, `login(username, password)`, `logout()`.
 - Al montar: si hay token en `localStorage`, llama a `/auth/me`. Si responde bien, restaura la sesión; si falla (token vencido), hace logout y borra el token.
 - Hook `useAuth()`.
 
-### CartContext (`src/context/CartContext.jsx`)
+### CartContext (`src/context/CartContext.tsx`)
 - Estado: `{ items: [{ id, title, price, thumbnail, quantity }] }`.
 - Acciones del reducer: `ADD_ITEM` (si ya existe, suma 1), `REMOVE_ITEM`, `UPDATE_QUANTITY` (cantidad < 1 elimina el ítem), `CLEAR`.
 - Valores derivados (no guardados en el estado): `totalItems` y `totalPrice`.
@@ -121,15 +134,16 @@ Toda la comunicación HTTP vive en `src/api/`. Si la respuesta no es `ok`, las f
 
 ```
 src/
-  api/          products.js, auth.js
-  context/      AuthContext.jsx, CartContext.jsx
+  api/          products.ts, auth.ts
+  context/      AuthContext.tsx, CartContext.tsx
   components/   Navbar, ProductCard, CartItem, ProtectedRoute, LoginForm
   pages/        ProductsPage, ProductDetailPage, LoginPage, CartPage
-  test/         setup.js
-  App.jsx, main.jsx, index.css
+  test/         setup.ts
+  types.ts      Product, User, CartItem
+  App.tsx, main.tsx, index.css
 ```
 
-Cada test va junto a su archivo (`X.test.jsx`).
+Cada test va junto a su archivo (`X.test.tsx`, o `.test.ts` si no renderiza nada).
 
 ## Pruebas unitarias (componentes críticos)
 
