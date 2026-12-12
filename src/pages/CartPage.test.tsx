@@ -1,9 +1,14 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { CartProvider } from '../context/CartContext'
 import { CartPage } from './CartPage'
+import { ProductDetailPage } from './ProductDetailPage'
+import { ToastProvider } from '../context/ToastContext'
+import { getProduct } from '../api/products'
+
+vi.mock('../api/products')
 
 const seed = () =>
   localStorage.setItem(
@@ -85,5 +90,28 @@ describe('CartPage', () => {
     renderPage()
     await userEvent.click(screen.getByRole('button', { name: 'Finalizar compra' }))
     expect(screen.getByRole('link', { name: 'Seguir comprando' })).toHaveAttribute('href', '/')
+  })
+
+  it('el botón de eliminar es solo un icono (sin texto visible)', () => {
+    seed()
+    renderPage()
+    expect(screen.getAllByRole('button', { name: 'Eliminar' })[0]).toHaveTextContent(/^\s*$/)
+  })
+
+  it('al abrir un producto desde el carrito, el detalle vuelve al carrito', async () => {
+    seed()
+    vi.mocked(getProduct).mockResolvedValue({ id: 1, title: 'iPhone 9', description: 'd', price: 549, thumbnail: 't', images: [] })
+    render(
+      <MemoryRouter initialEntries={['/cart']}>
+        <ToastProvider><CartProvider>
+          <Routes>
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="/products/:id" element={<ProductDetailPage />} />
+          </Routes>
+        </CartProvider></ToastProvider>
+      </MemoryRouter>,
+    )
+    await userEvent.click(screen.getByRole('link', { name: 'iPhone 9' }))
+    expect(await screen.findByRole('link', { name: 'Volver al carrito' })).toHaveAttribute('href', '/cart')
   })
 })

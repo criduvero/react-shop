@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { ArrowLeft, ShoppingBag } from 'lucide-react'
+import { Link, useLocation, useParams } from 'react-router'
 import { getProduct } from '../api/products'
 import { useCart } from '../context/CartContext'
 import { useToast } from '../context/ToastContext'
@@ -13,16 +14,23 @@ export function ProductDetailPage() {
     return (
       <div className="p-6">
         <p className="mb-3 text-red-600">Producto no encontrado</p>
-        {backLink}
+        <BackLink />
       </div>
     )
   }
   return <ProductDetail key={id} id={id} />
 }
 
-const backLink = (
-  <Link to="/" className="text-zinc-600 hover:text-violet-600 hover:underline">← Volver a productos</Link>
-)
+// Vuelve a donde se vino (carrito o listado); sin origen conocido, al listado
+function BackLink() {
+  const from = (useLocation().state as { from?: string } | null)?.from
+  const toCart = from === '/cart'
+  return (
+    <Link to={toCart ? '/cart' : '/'} className="inline-flex items-center gap-2 text-zinc-600 hover:text-violet-600">
+      <ArrowLeft size={18} /> {toCart ? 'Volver al carrito' : 'Volver a productos'}
+    </Link>
+  )
+}
 
 function ProductDetail({ id }: { id: string | undefined }) {
   const { addItem } = useCart()
@@ -45,7 +53,7 @@ function ProductDetail({ id }: { id: string | undefined }) {
     return (
       <div className="p-6">
         <p className="mb-3 text-red-600">{error}</p>
-        {backLink}
+        <BackLink />
       </div>
     )
   }
@@ -53,7 +61,7 @@ function ProductDetail({ id }: { id: string | undefined }) {
 
   return (
     <article className="mx-auto flex max-w-2xl flex-col gap-3 p-6">
-      {backLink}
+      <BackLink />
       <img src={product.thumbnail} alt={product.title} className="h-64 object-contain" />
       <h1 className="text-2xl font-bold">{product.title}</h1>
       <p>{product.description}</p>
@@ -63,9 +71,9 @@ function ProductDetail({ id }: { id: string | undefined }) {
           addItem(product)
           show(`Agregado: ${product.title}`)
         }}
-        className="rounded-lg bg-violet-600 px-3 py-2 font-medium text-white transition hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+        className="inline-flex items-center justify-center gap-2 rounded-lg bg-violet-600 px-3 py-2 font-medium text-white transition hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
       >
-        Agregar al carrito
+        <ShoppingBag size={18} /> Agregar al carrito
       </button>
     </article>
   )

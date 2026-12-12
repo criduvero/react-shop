@@ -1,3 +1,4 @@
+import { CircleCheck } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 type Toast = { id: number; message: string }
@@ -12,8 +13,8 @@ function ToastItem({ id, message, onDone }: { id: number; message: string; onDon
   }, [id, onDone])
 
   return (
-    <p role="status" className="rounded-lg bg-zinc-900 px-4 py-3 text-sm text-white shadow-lg">
-      {message}
+    <p role="status" className="flex items-center gap-2 rounded-lg bg-zinc-900 px-4 py-3 text-sm text-white shadow-lg">
+      <CircleCheck size={18} className="text-violet-400" /> {message}
     </p>
   )
 }

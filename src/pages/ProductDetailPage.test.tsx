@@ -84,4 +84,19 @@ describe('ProductDetailPage', () => {
     expect(screen.getByText('Producto no encontrado')).toBeInTheDocument()
     expect(getProduct).not.toHaveBeenCalled()
   })
+
+  it('vuelve al carrito si el producto se abrió desde el carrito', async () => {
+    vi.mocked(getProduct).mockResolvedValue(phone)
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/products/1', state: { from: '/cart' } }]}>
+        <ToastProvider><CartProvider>
+          <Routes>
+            <Route path="/products/:id" element={<ProductDetailPage />} />
+          </Routes>
+        </CartProvider></ToastProvider>
+      </MemoryRouter>,
+    )
+    await screen.findByText('iPhone 9')
+    expect(screen.getByRole('link', { name: 'Volver al carrito' })).toHaveAttribute('href', '/cart')
+  })
 })
