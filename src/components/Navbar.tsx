@@ -7,7 +7,7 @@ const navLink = 'inline-flex items-center gap-2 whitespace-nowrap rounded-full p
 
 export function Navbar() {
   const { user, status, logout } = useAuth()
-  const { totalItems } = useCart()
+  const { totalItems, clear } = useCart()
 
   return (
     <nav className="flex items-center gap-2 border-b border-zinc-200 bg-white px-6 py-3">
@@ -20,7 +20,7 @@ export function Navbar() {
       {status === 'authenticated' && (
         <>
           <span className="hidden px-2 text-zinc-600 sm:inline">Hola, {user?.firstName}</span>
-          <button onClick={logout} aria-label="Cerrar sesión" className={navLink}>
+          <button onClick={() => { logout(); clear() }}aria-label="Cerrar sesión" className={navLink}>
             <LogOut size={18} /> <span className="hidden sm:inline">Cerrar sesión</span>
           </button>
         </>
