@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@theme {
+  --color-brand: #6E56CF;
+  --color-brand-dark: #5B44B8;
+  --color-brand-light: #B8A9F0;
+  --color-brand-soft: #F5F2FF;
+  --color-brand-ring: #D4CAFE;
+}
+
 /* Tailwind 4 deja los botones con cursor flecha */
 @layer base {
   button:not(:disabled) {

@@ -26,7 +26,7 @@ function BackLink() {
   const from = (useLocation().state as { from?: string } | null)?.from
   const toCart = from === '/cart'
   return (
-    <Link to={toCart ? '/cart' : '/'} className="inline-flex items-center gap-2 text-zinc-600 hover:text-violet-600">
+    <Link to={toCart ? '/cart' : '/'} className="inline-flex items-center gap-2 text-zinc-600 hover:text-brand">
       <ArrowLeft size={18} /> {toCart ? 'Volver al carrito' : 'Volver a productos'}
     </Link>
   )
@@ -71,7 +71,7 @@ function ProductDetail({ id }: { id: string | undefined }) {
           addItem(product)
           show(`Agregado: ${product.title}`)
         }}
-        className="inline-flex items-center justify-center gap-2 rounded-lg bg-violet-600 px-3 py-2 font-medium text-white transition hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+        className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-3 py-2 font-medium text-white transition hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
         <ShoppingBag size={18} /> Agregar al carrito
       </button>

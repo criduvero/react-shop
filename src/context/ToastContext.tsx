@@ -14,7 +14,7 @@ function ToastItem({ id, message, onDone }: { id: number; message: string; onDon
 
   return (
     <p role="status" className="flex items-center gap-2 rounded-lg bg-zinc-900 px-4 py-3 text-sm text-white shadow-lg">
-      <CircleCheck size={18} className="text-violet-400" /> {message}
+      <CircleCheck size={18} className="text-brand-light" /> {message}
     </p>
   )
 }

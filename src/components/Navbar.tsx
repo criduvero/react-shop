@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 
-const navLink = 'inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1 transition hover:bg-violet-50 hover:text-violet-600'
+const navLink = 'inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1 transition hover:bg-brand-soft hover:text-brand'
 
 export function Navbar() {
   const { user, status, logout } = useAuth()
@@ -11,7 +11,7 @@ export function Navbar() {
 
   return (
     <nav className="flex items-center gap-2 border-b border-zinc-200 bg-white px-6 py-3">
-      <Link to="/" className="mr-auto inline-flex items-center gap-2 whitespace-nowrap text-lg font-bold text-violet-600">
+      <Link to="/" className="mr-auto inline-flex items-center gap-2 whitespace-nowrap text-lg font-bold text-brand">
         <Store size={22} /> React Shop
       </Link>
       <Link to="/cart" aria-label="Carrito" className={navLink}>

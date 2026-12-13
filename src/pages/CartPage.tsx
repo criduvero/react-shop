@@ -7,7 +7,7 @@ import { useCart } from '../context/CartContext'
 import { formatPrice } from '../format'
 
 const keepShopping = (
-  <Link to="/" className="inline-flex items-center gap-2 text-zinc-600 hover:text-violet-600">
+  <Link to="/" className="inline-flex items-center gap-2 text-zinc-600 hover:text-brand">
     <ArrowLeft size={18} /> Seguir comprando
   </Link>
 )
@@ -19,7 +19,7 @@ export function CartPage() {
   if (purchased) {
     return (
       <div className="p-6 text-center">
-        <PackageCheck size={48} className="mx-auto mb-2 text-violet-600" />
+        <PackageCheck size={48} className="mx-auto mb-2 text-brand" />
         <p className="mb-2 text-xl">¡Gracias por tu compra!</p>
         {keepShopping}
       </div>
@@ -46,13 +46,13 @@ export function CartPage() {
       </ul>
       <p className="mt-4 text-right text-xl font-bold">Total: {formatPrice(totalPrice)}</p>
       <div className="mt-4 flex justify-end gap-2">
-        <ConfirmButton label="Vaciar" icon={Trash2} onConfirm={clear} className="rounded-lg border border-zinc-300 px-4 py-2 transition hover:bg-violet-50" />
+        <ConfirmButton label="Vaciar" icon={Trash2} onConfirm={clear} className="rounded-lg border border-zinc-300 px-4 py-2 transition hover:bg-brand-soft" />
         <button
           onClick={() => {
             clear()
             setPurchased(true)
           }}
-          className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2 font-medium text-white transition hover:bg-violet-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+          className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 font-medium text-white transition hover:bg-brand-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
           <CreditCard size={18} /> Finalizar compra
         </button>

@@ -12,12 +12,12 @@ type Props = {
 
 export function CartItem({ item, onRemove, onQuantityChange }: Props) {
   const location = useLocation()
-  const btn = 'rounded-md border border-zinc-300 p-1 transition hover:bg-violet-50'
+  const btn = 'rounded-md border border-zinc-300 p-1 transition hover:bg-brand-soft'
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-zinc-200 py-3">
       <img src={item.thumbnail} alt="" className="h-12 w-12 object-contain" />
       <div className="min-w-40 flex-1">
-        <Link to={`/products/${item.id}`} state={{ from: location.pathname }} className="font-medium text-zinc-900 hover:text-violet-600">{item.title}</Link>
+        <Link to={`/products/${item.id}`} state={{ from: location.pathname }} className="font-medium text-zinc-900 hover:text-brand">{item.title}</Link>
         <p className="text-sm text-zinc-600">{formatPrice(item.price)}</p>
       </div>
       <div className="flex items-center gap-2">
